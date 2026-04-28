@@ -163,7 +163,7 @@ export default function DashboardPage() {
                   <div key={sale.id} className="flex items-center justify-between text-sm">
                     <div className="flex flex-col">
                       <span className="font-medium">Unit #{sale.unitId.slice(0, 8)}</span>
-                      <span className="text-xs text-muted-foreground">{new Date(sale.tglBeli).toLocaleDateString('id-ID')}</span>
+                      <span className="text-xs text-muted-foreground">{new Date(sale.tglJual).toLocaleDateString('id-ID')}</span>
                     </div>
                     <span className="font-mono text-emerald-500">{formatCurrency(sale.hargaJual)}</span>
                   </div>

@@ -135,7 +135,7 @@ export default function LaporanPage() {
                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `Rp${value/1000000}jt`} />
                 <ChartTooltip 
                   contentStyle={{ backgroundColor: '#111', borderColor: '#333' }}
-                  formatter={(value: number) => formatCurrency(value)}
+                  formatter={(value: any) => formatCurrency(Number(value))}
                 />
                 <Bar dataKey="omzet" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -155,7 +155,7 @@ export default function LaporanPage() {
                 <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `Rp${value/1000000}jt`} />
                 <ChartTooltip 
                   contentStyle={{ backgroundColor: '#111', borderColor: '#333' }}
-                  formatter={(value: number) => formatCurrency(value)}
+                  formatter={(value: any) => formatCurrency(Number(value))}
                 />
                 <Line type="monotone" dataKey="profit" stroke="#10b981" strokeWidth={2} dot={{ r: 4 }} activeDot={{ r: 6 }} />
               </LineChart>

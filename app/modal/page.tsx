@@ -18,6 +18,7 @@ import {
 import { formatCurrency } from "@/lib/utils"
 import { toast } from "sonner"
 import { UPGRADE_TYPES } from "@/lib/constants"
+import { Separator } from "@/components/ui/separator"
 import { TrendingUp, Plus, Trash2 } from "lucide-react"
 
 export default function ModalPage() {
