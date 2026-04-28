@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LaptopMgr Enterprise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c10;--bg2:#111318;--bg3:#161a23;--sf:#1c2030;--s2:#222840;
+  --bd:rgba(255,255,255,.06);--bd2:rgba(255,255,255,.11);--bd3:rgba(255,255,255,.18);
+  --tx:#e2e8f5;--mu:#5a6480;--dim:#2a3148;
+  --g:#22d47a;--gb:rgba(34,212,122,.09);--gbd:rgba(34,212,122,.24);
+  --b:#5b9cf6;--bb:rgba(91,156,246,.09);--bbd:rgba(91,156,246,.24);
+  --a:#f59e0b;--ab:rgba(245,158,11,.09);--abd:rgba(245,158,11,.24);
+  --r:#f43f5e;--rb:rgba(244,63,94,.09);--rbd:rgba(244,63,94,.24);
+  --v:#8b5cf6;--vb:rgba(139,92,246,.09);--vbd:rgba(139,92,246,.24);
+  --c:#06b6d4;--cb:rgba(6,182,212,.09);--cbd:rgba(6,182,212,.24);
+  --rad:10px;--radl:16px;
+}
+html{font-size:14px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+input,select,textarea,button{font-family:inherit;font-size:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',monospace}
+.app{display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo-wrap{padding:18px 16px 14px;border-bottom:1px solid var(--bd)}
+.logo-ico{width:34px;height:34px;background:linear-gradient(135deg,var(--g),var(--c));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#000;margin-bottom:8px}
+.logo-name{font-size:16px;font-weight:800;letter-spacing:-.5px}
+.logo-name em{color:var(--g);font-style:normal}
+.logo-ver{font-size:9px;color:var(--mu);letter-spacing:1.5px;text-transform:uppercase}
+.nav-sec{padding:14px 0 4px}
+.nav-seclbl{font-size:9px;font-weight:700;letter-spacing:2px;color:var(--dim);text-transform:uppercase;padding:0 14px 6px}
+.nav-link{display:flex;align-items:center;gap:9px;padding:8px 14px;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--mu);border:none;background:none;width:100%;text-align:left;transition:all .12s;position:relative}
+.nav-link:hover{color:var(--tx);background:rgba(255,255,255,.03)}
+.nav-link.active{color:var(--tx);background:rgba(255,255,255,.05)}
+.nav-link.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:2.5px;background:var(--g);border-radius:0 2px 2px 0}
+.nav-ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.sidebar-btm{margin-top:auto;padding:12px 14px;border-top:1px solid var(--bd)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--sf);border-radius:9px;margin-bottom:8px;cursor:pointer;transition:background .12s}
+.user-chip:hover{background:var(--s2)}
+.uc-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.uc-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uc-role{font-size:9.5px;color:var(--mu)}
+.sb-modal-box{background:var(--gb);border:1px solid var(--gbd);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.sb-modal-lbl{font-size:9px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:1px}
+.sb-modal-val{font-family:'JetBrains Mono',monospace;font-size:13.5px;font-weight:500;color:var(--g);margin-top:2px}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--bd);padding:11px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-title{font-size:14px;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.badge{font-size:9.5px;font-weight:600;padding:3px 8px;border-radius:99px}
+.badge-g{background:var(--gb);color:var(--g);border:1px solid var(--gbd)}
+.content{padding:20px}
+.page{display:none}.page.active{display:block}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--radl);overflow:hidden}
+.card-head{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card-title{font-size:12.5px;font-weight:700}
+.card-body{padding:16px}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:960px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* METRICS */
+.metric{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--radl);padding:14px 15px;position:relative;overflow:hidden;transition:transform .12s,border-color .12s}
+.metric:hover{transform:translateY(-1px);border-color:var(--bd2)}
+.metric-glow{position:absolute;top:0;left:0;right:0;height:1.5px}
+.metric-lbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:7px}
+.metric-val{font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:500;line-height:1;margin-bottom:3px}
+.metric-sub{font-size:10.5px;color:var(--mu)}
+
+/* HERO */
+.hero{background:var(--bg2);border:1px solid var(--gbd);border-radius:var(--radl);padding:20px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(34,212,122,.05),transparent 70%);pointer-events:none}
+.hero-glow{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--g),var(--c),var(--v))}
+.hero-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.hbox{background:var(--bg3);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.hbox-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.hbox-val{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500}
+@media(max-width:700px){.hero-grid{grid-template-columns:1fr 1fr}}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:all .12s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-g{background:var(--g);color:#041a0a;font-weight:700}.btn-g:hover{opacity:.9}
+.btn-ghost{background:transparent;color:var(--mu);border:1px solid var(--bd2)}.btn-ghost:hover{color:var(--tx);background:var(--sf)}
+.btn-a{background:var(--ab);color:var(--a);border:1px solid var(--abd)}.btn-a:hover{background:rgba(245,158,11,.18)}
+.btn-r{background:var(--rb);color:var(--r);border:1px solid var(--rbd)}.btn-r:hover{background:rgba(244,63,94,.18)}
+.btn-b{background:var(--bb);color:var(--b);border:1px solid var(--bbd)}
+.btn-v{background:var(--vb);color:var(--v);border:1px solid var(--vbd)}
+.btn-sm{padding:4px 9px;font-size:11px}
+.btn-full{width:100%;justify-content:center;padding:10px}
+
+/* FORMS */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrow{grid-column:1/-1}
+.fgrp{display:flex;flex-direction:column;gap:4px}
+.flbl{font-size:9.5px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.8px}
+input,select,textarea{background:var(--bg3);border:1px solid var(--bd2);border-radius:8px;padding:7px 10px;font-size:12.5px;color:var(--tx);outline:none;transition:border-color .12s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--g)}
+select option{background:var(--bg3)}
+.pfx{position:relative}.pfx span{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--mu);pointer-events:none}.pfx input{padding-left:24px}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{border-bottom:1px solid var(--bd)}
+th{padding:8px 12px;text-align:left;font-size:9px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.035);color:var(--mu);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.018)}
+td.tx{color:var(--tx);font-weight:600}
+td.mn{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+
+/* TAGS */
+.tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:5px;font-size:9.5px;font-weight:700;white-space:nowrap}
+.tg{background:var(--gb);color:var(--g);border:1px solid var(--gbd)}
+.tb{background:var(--bb);color:var(--b);border:1px solid var(--bbd)}
+.ta{background:var(--ab);color:var(--a);border:1px solid var(--abd)}
+.tr{background:var(--rb);color:var(--r);border:1px solid var(--rbd)}
+.tv{background:var(--vb);color:var(--v);border:1px solid var(--vbd)}
+.tc{background:var(--cb);color:var(--c);border:1px solid var(--cbd)}
+.tdim{background:var(--sf);color:var(--mu);border:1px solid var(--bd2)}
+
+/* BAR CHART */
+.barchart{display:flex;flex-direction:column;gap:9px}
+.bar-row{display:flex;align-items:center;gap:9px}
+.bar-lbl{font-size:10.5px;color:var(--mu);min-width:110px;font-weight:500}
+.bar-track{flex:1;height:5px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.bar-val{font-family:'JetBrains Mono',monospace;font-size:10.5px;min-width:85px;text-align:right}
+
+/* MONTH CHART */
+.mchart{display:flex;align-items:flex-end;gap:4px;height:72px}
+.mc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}
+.mc-wrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;width:100%}
+.mc-bar{border-radius:3px 3px 0 0;width:100%;min-height:2px}
+.mc-lbl{font-size:7.5px;color:var(--mu);font-weight:700;text-transform:uppercase}
+
+/* ALLOC PREVIEW */
+.prev-box{background:var(--bg3);border:1px solid var(--gbd);border-radius:10px;padding:13px;margin-top:12px}
+.prev-row{display:flex;justify-content:space-between;padding:4px 0;font-size:11.5px;border-bottom:1px solid var(--bd)}
+.prev-row:last-child{border-bottom:none}
+.prev-row .l{color:var(--mu)}.prev-row .v{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500}
+.prev-total{display:flex;justify-content:space-between;font-size:12px;font-weight:700;background:var(--gb);border-radius:7px;padding:7px 10px;margin-top:8px}
+
+/* MISC */
+.empty{text-align:center;padding:32px;color:var(--mu);font-size:12px}
+.stitle{font-size:9.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.div{height:1px;background:var(--bd);margin:14px 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.filters select,.filters input{min-width:110px;width:auto}
+.pos-box{border-radius:9px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hi{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;gap:10px}
+.hi:last-child{border-bottom:none}
+.hi-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.hi-body{flex:1}.hi-title{font-size:12.5px;font-weight:600;color:var(--tx)}.hi-meta{font-size:10.5px;color:var(--mu);margin-top:2px}
+
+/* UPGRADE ROWS */
+.upg-row{background:var(--bg3);border:1px solid var(--bd2);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;padding:10px 16px;border-radius:9px;font-size:12.5px;display:none;z-index:9999;max-width:340px;font-weight:500}
+#toast.show{display:block}
+#toast.s{background:var(--gb);border:1px solid var(--gbd);color:var(--g)}
+#toast.e{background:var(--rb);border:1px solid var(--rbd);color:var(--r)}
+#toast.i{background:var(--bb);border:1px solid var(--bbd);color:var(--b)}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:10000;display:flex;align-items:center;justify-content:center}
+.lc{background:var(--bg2);border:1px solid var(--bd2);border-radius:20px;padding:40px 36px;width:100%;max-width:400px}
+.lc-ico{width:52px;height:52px;background:linear-gradient(135deg,var(--g),var(--c));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#000;margin:0 auto 12px}
+.lc-err{background:var(--rb);border:1px solid var(--rbd);color:var(--r);padding:9px 12px;border-radius:8px;font-size:12px;margin-bottom:14px;display:none;text-align:center}
+.lc-inp{margin-bottom:12px}
+.lc-inp input{padding:11px 13px;font-size:14px}
+.lc-btn{width:100%;padding:12px;background:var(--g);color:#041a0a;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.lc-btn:hover{opacity:.9}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:8000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-bg.open{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--bd2);border-radius:16px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;padding:24px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-title{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--mu);font-size:20px;line-height:1}
+
+/* INVOICE PRINT */
+#invoice-area{display:none}
+@media print{
+  body>*:not(#invoice-area){display:none!important}
+  #invoice-area{display:block!important;font-family:'Courier New',monospace;font-size:11pt;color:#000;max-width:80mm;margin:0 auto;padding:5mm}
+  .inv-h{text-align:center;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
+  .inv-shop{font-size:14pt;font-weight:bold}
+  .inv-row{display:flex;justify-content:space-between;font-size:10pt;margin:2px 0}
+  .inv-hr{border:none;border-top:1px dashed #000;margin:6px 0}
+  .inv-total{font-size:13pt;font-weight:bold;display:flex;justify-content:space-between;margin-top:6px;border-top:2px solid #000;padding-top:4px}
+  .inv-warranty{margin-top:8px;font-size:9pt;border:1px solid #000;padding:5px}
+  .inv-foot{margin-top:10px;text-align:center;font-size:9pt;border-top:1px solid #000;padding-top:6px}
+}
+
+/* ADMIN-ONLY — disembunyikan untuk karyawan */
+.admin-only{display:none!important}
+.app.is-admin .admin-only{display:revert!important}
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN SCREEN ════ -->
+<div id="login-screen">
+  <div class="lc">
+    <div style="text-align:center;margin-bottom:28px">
+      <div class="lc-ico">L</div>
+      <div style="font-size:22px;font-weight:800;letter-spacing:-.5px">LaptopMgr</div>
+      <div style="font-size:12px;color:var(--mu);margin-top:4px">Sistem Manajemen Penjualan Laptop</div>
+    </div>
+    <div class="lc-err" id="lc-err"></div>
+    <div class="lc-inp"><div class="flbl">Username</div><input type="text" id="lc-user" placeholder="admin" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="lc-inp"><div class="flbl">Password</div><input type="password" id="lc-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="lc-btn" id="lc-btn" onclick="doLogin()">Masuk →</button>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);font-size:11px;font-family:'JetBrains Mono',monospace">
+      <div style="color:var(--mu);font-size:9.5px;margin-bottom:5px">DEFAULT AKUN</div>
+      <div style="color:var(--tx)">admin / admin123</div>
+      <div style="color:var(--tx)">karyawan1 / kar123</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div class="app" id="main-app" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-wrap">
+      <div class="logo-ico">L</div>
+      <div class="logo-name">Laptop<em>Mgr</em></div>
+      <div class="logo-ver">Enterprise v4</div>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-seclbl">Overview</div>
+      <button class="nav-link admin-only" onclick="navTo('dashboard',this)"><div class="nav-ico" style="background:rgba(139,92,246,.12);color:var(--v)">⊞</div>Dashboard</button>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-seclbl">Operasional</div>
+      <button class="nav-link" onclick="navTo('inventaris',this)"><div class="nav-ico" style="background:rgba(91,156,246,.12);color:var(--b)">▦</div>Inventaris</button>
+      <button class="nav-link" onclick="navTo('penjualan',this)"><div class="nav-ico" style="background:rgba(34,212,122,.12);color:var(--g)">↑</div>Catat Penjualan</button>
+      <button class="nav-link admin-only" onclick="navTo('pembelian',this)"><div class="nav-ico" style="background:rgba(6,182,212,.12);color:var(--c)">↓</div>Pembelian Stok</button>
+    </div>
+    <div class="nav-sec admin-only">
+      <div class="nav-seclbl">Keuangan</div>
+      <button class="nav-link" onclick="navTo('modal',this)"><div class="nav-ico" style="background:rgba(245,158,11,.12);color:var(--a)">⬆</div>Upgrade Modal</button>
+      <button class="nav-link" onclick="navTo('pencairan',this)"><div class="nav-ico" style="background:rgba(244,63,94,.12);color:var(--r)">↓</div>Pencairan Dana</button>
+    </div>
+    <div class="nav-sec">
+      <div class="nav-seclbl">Laporan</div>
+      <button class="nav-link" onclick="navTo('riwayat',this)"><div class="nav-ico" style="background:rgba(255,255,255,.05);color:var(--mu)">≡</div>Riwayat Jual</button>
+      <button class="nav-link admin-only" onclick="navTo('laporan',this)"><div class="nav-ico" style="background:rgba(34,212,122,.12);color:var(--g)">◈</div>Laporan Bulanan</button>
+    </div>
+    <div class="sidebar-btm">
+      <div class="sb-modal-box admin-only"><div class="sb-modal-lbl">Modal Aktif</div><div class="sb-modal-val" id="sb-modal">Rp 0</div></div>
+      <div class="user-chip" onclick="openModal('modal-profile')">
+        <div class="uc-av" id="sb-av" style="background:var(--gb);color:var(--g)">A</div>
+        <div style="flex:1;min-width:0"><div class="uc-name" id="sb-name">—</div><div class="uc-role" id="sb-role">—</div></div>
+        <span style="color:var(--mu);font-size:12px">⚙</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="tb-title">Dashboard</span>
+      <div class="topbar-right">
+        <span id="tb-date" style="font-size:11px;color:var(--mu)"></span>
+        <span class="badge badge-g">● Offline Mode</span>
+        <button class="btn btn-ghost btn-sm" onclick="reloadPage()">↻</button>
+      </div>
+    </div>
+    <div class="content">
+
+    <!-- ════ DASHBOARD ════ -->
+    <div class="page" id="page-dashboard">
+      <div class="hero">
+        <div class="hero-glow"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--g);margin-bottom:6px">Total Modal Aktif</div>
+            <div class="mono" style="font-size:30px;font-weight:500;letter-spacing:-1.5px" id="dh-ma">Rp 0</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+              <span class="badge badge-g" id="dh-dr">Restock: Rp 0</span>
+              <span class="badge" style="background:var(--vb);color:var(--v);border:1px solid var(--vbd)" id="dh-tp">Profit: Rp 0</span>
+            </div>
+          </div>
+          <div style="text-align:right"><div style="font-size:9.5px;color:var(--mu);margin-bottom:4px">Total Transaksi</div><div class="mono" style="font-size:24px" id="dh-trx">0</div><div style="font-size:10.5px;color:var(--mu)">unit terjual</div></div>
+        </div>
+        <div class="hero-grid">
+          <div class="hbox"><div class="hbox-lbl" style="color:var(--c)">Modal Kembali</div><div class="hbox-val" id="dh-mk" style="color:var(--c)">Rp 0</div></div>
+          <div class="hbox"><div class="hbox-lbl" style="color:var(--v)">+50% → Restock</div><div class="hbox-val" id="dh-tm" style="color:var(--v)">Rp 0</div></div>
+          <div class="hbox" style="background:var(--gb);border-color:var(--gbd)"><div class="hbox-lbl" style="color:var(--g)">Dana Restock</div><div class="hbox-val" id="dh-restock" style="color:var(--g)">Rp 0</div></div>
+          <div class="hbox" style="background:var(--vb);border-color:var(--vbd)"><div class="hbox-lbl" style="color:var(--v)">Total Profit</div><div class="hbox-val" id="dh-profit" style="color:var(--v)">Rp 0</div></div>
+        </div>
+      </div>
+      <div class="stitle">Pos Keuangan</div>
+      <div class="g4">
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--b),transparent)"></div><div class="metric-lbl" style="color:var(--b)">Tabungan Kas</div><div class="metric-val" id="dm-kas">Rp 0</div><div class="metric-sub">30% profit</div></div>
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--a),transparent)"></div><div class="metric-lbl" style="color:var(--a)">Gaji / Prive</div><div class="metric-val" id="dm-gaji">Rp 0</div><div class="metric-sub">15% profit</div></div>
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--r),transparent)"></div><div class="metric-lbl" style="color:var(--r)">Operasional</div><div class="metric-val" id="dm-ops">Rp 0</div><div class="metric-sub">5% profit</div></div>
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--mu),transparent)"></div><div class="metric-lbl" style="color:var(--mu)">Total Aset</div><div class="metric-val" id="dm-aset">Rp 0</div><div class="metric-sub">Semua pos</div></div>
+      </div>
+      <div class="g2">
+        <div class="card"><div class="card-head"><div class="card-title">Distribusi Dana</div></div><div class="card-body"><div class="barchart" id="d-bars"><div class="empty">—</div></div></div></div>
+        <div class="card"><div class="card-head"><div class="card-title">Penjualan Terbaru</div><button class="btn btn-ghost btn-sm" onclick="navTo('riwayat')">Semua →</button></div><div id="d-recent"><div class="empty">—</div></div></div>
+      </div>
+      <div id="d-alerts" style="display:none">
+        <div class="stitle" style="color:var(--a)">⚠ Perhatian</div>
+        <div class="g2">
+          <div class="card"><div class="card-head"><div class="card-title" style="color:var(--a)">Stok Menipis</div></div><div id="d-lowstock"><div class="empty">—</div></div></div>
+          <div class="card"><div class="card-head"><div class="card-title" style="color:var(--v)">Unit Diupgrade</div></div><div id="d-upgraded"><div class="empty">—</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ INVENTARIS ════ -->
+    <div class="page" id="page-inventaris">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="stitle" style="margin:0">Inventaris Laptop</div>
+        <button class="btn btn-g btn-sm admin-only" onclick="openLaptopForm()">+ Tambah</button>
+      </div>
+      <div class="filters">
+        <input type="text" id="inv-q" placeholder="Cari merek/model..." style="max-width:180px" oninput="renderInv()">
+        <select id="inv-sort" onchange="renderInv()"><option value="">Default</option><option value="harga_asc">Harga ↑</option><option value="harga_desc">Harga ↓</option><option value="margin_desc">Margin Terbesar</option><option value="stok_desc">Stok Terbanyak</option></select>
+        <select id="inv-fupg" onchange="renderInv()"><option value="">Semua Tipe</option><option value="1">Upgraded</option><option value="0">Normal</option></select>
+        <span style="font-size:10.5px;color:var(--mu)"><span id="inv-count">0</span> item</span>
+      </div>
+      <div class="card">
+        <div class="tw"><table>
+          <thead><tr><th>#</th><th>Laptop</th><th>Spesifikasi</th><th>Kondisi</th><th>Status</th><th class="admin-only">Modal</th><th>Harga Jual</th><th class="admin-only">Margin</th><th>Stok Unit</th><th>Aksi</th></tr></thead>
+          <tbody id="inv-body"><tr><td colspan="10" class="empty">Belum ada laptop</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ════ CATAT PENJUALAN ════ -->
+    <div class="page" id="page-penjualan">
+      <div class="g2" style="align-items:start">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Form Penjualan Baru</div></div>
+          <div class="card-body">
+            <div class="fg">
+              <div class="fgrp fgrow"><div class="flbl">Pilih Laptop</div><select id="sell-laptop" onchange="onSellLaptop()"><option value="">— Pilih laptop —</option></select></div>
+              <div class="fgrp fgrow"><div class="flbl">Pilih Unit / Serial Number</div><select id="sell-unit" onchange="onSellUnit()"><option value="">— Pilih laptop dulu —</option></select></div>
+              <div class="fgrp fgrow" id="sell-sn-wrap" style="display:none">
+                <div class="flbl">SN Terpilih</div>
+                <div style="background:var(--bg3);border:1px solid var(--gbd);border-radius:8px;padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--g)" id="sell-sn-disp">—</div>
+              </div>
+              <div class="fgrp admin-only" id="sell-modal-wrap" style="display:none!important">
+                <div class="flbl">Harga Modal Unit</div>
+                <div style="background:var(--bg3);border:1px solid var(--bd2);border-radius:8px;padding:7px 10px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--a)" id="sell-modal-disp">—</div>
+              </div>
+              <div class="fgrp"><div class="flbl">Harga Jual (Rp)</div><div class="pfx"><span>Rp</span><input type="number" id="sell-jual" oninput="calcSell()"></div></div>
+              <div class="fgrp"><div class="flbl">Garansi (hari)</div><input type="number" id="sell-garansi" value="14"></div>
+              <div class="fgrp"><div class="flbl">Tanggal Jual</div><input type="date" id="sell-tgl"></div>
+              <div class="fgrp"><div class="flbl">Metode Bayar</div><select id="sell-metode"><option>Cash</option><option>Transfer BCA</option><option>Transfer BRI</option><option>Transfer BNI</option><option>QRIS</option><option>COD</option><option>Shopee</option><option>Tokopedia</option><option>Lainnya</option></select></div>
+              <div class="fgrp fgrow"><div class="flbl">Nama Pembeli</div><input type="text" id="sell-nama" placeholder="Opsional"></div>
+              <div class="fgrp fgrow"><div class="flbl">Telepon</div><input type="text" id="sell-telp" placeholder="08xx..."></div>
+            </div>
+            <div id="sell-prev" class="prev-box" style="display:none">
+              <div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g);margin-bottom:10px">Preview Alokasi Dana</div>
+              <div class="prev-row"><span class="l">Modal Unit</span><span class="v" id="pv-m" style="color:var(--mu)">—</span></div>
+              <div class="prev-row"><span class="l">Harga Jual</span><span class="v" id="pv-j">—</span></div>
+              <div class="prev-row"><span class="l">Profit</span><span class="v" id="pv-p" style="color:var(--g)">—</span></div>
+              <div class="div" style="margin:6px 0"></div>
+              <div class="prev-row"><span class="l">Modal kembali 100%</span><span class="v" id="pv-mk" style="color:var(--c)">—</span></div>
+              <div class="prev-row"><span class="l">+50% Profit → Restock</span><span class="v" id="pv-tm" style="color:var(--c)">—</span></div>
+              <div class="prev-row"><span class="l">Tabungan Kas 30%</span><span class="v" id="pv-kas" style="color:var(--b)">—</span></div>
+              <div class="prev-row"><span class="l">Gaji / Prive 15%</span><span class="v" id="pv-gaji" style="color:var(--a)">—</span></div>
+              <div class="prev-row"><span class="l">Operasional 5%</span><span class="v" id="pv-ops" style="color:var(--r)">—</span></div>
+              <div class="prev-total"><span>Dana Restock Total →</span><span id="pv-rs" style="color:var(--g)">—</span></div>
+            </div>
+            <div style="margin-top:12px"><button class="btn btn-g btn-full" id="sell-btn" onclick="prosesSell()">✓ Proses Penjualan</button></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Aturan Alokasi Dana</div></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:8px;padding:14px">
+            <div style="background:var(--cb);border:1px solid var(--cbd);border-radius:8px;padding:10px 12px"><b style="color:var(--c)">Dana Restock</b> — 100% Modal + 50% Profit<br><span style="font-size:10.5px;color:var(--mu)">Modal selalu kembali + tumbuh otomatis</span></div>
+            <div style="background:var(--bb);border:1px solid var(--bbd);border-radius:8px;padding:10px 12px"><b style="color:var(--b)">Tabungan Kas</b> — 30% Profit</div>
+            <div style="background:var(--ab);border:1px solid var(--abd);border-radius:8px;padding:10px 12px"><b style="color:var(--a)">Gaji / Prive</b> — 15% Profit</div>
+            <div style="background:var(--rb);border:1px solid var(--rbd);border-radius:8px;padding:10px 12px"><b style="color:var(--r)">Operasional COD</b> — 5% Profit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PEMBELIAN STOK ════ -->
+    <div class="page" id="page-pembelian">
+      <div class="g2" style="align-items:start">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Catat Pembelian + Serial Number</div></div>
+          <div class="card-body">
+            <div style="background:var(--cb);border:1px solid var(--cbd);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:12px;color:var(--c)">Dana dari <b>Dana Restock</b>. Saldo: <span class="mono" id="beli-saldo">Rp 0</span></div>
+            <div class="fg">
+              <div class="fgrp"><div class="flbl">Merek</div><select id="beli-merek"><option value="">Pilih...</option><option>Lenovo</option><option>Dell</option><option>HP</option><option>Asus</option><option>Acer</option><option>MSI</option><option>Toshiba</option><option>Samsung</option><option>Lainnya</option></select></div>
+              <div class="fgrp"><div class="flbl">Model</div><input type="text" id="beli-model" placeholder="ThinkPad X270"></div>
+              <div class="fgrp"><div class="flbl">Serial Number (SN)</div><input type="text" id="beli-sn" placeholder="SN/IMEI unit" style="text-transform:uppercase"></div>
+              <div class="fgrp"><div class="flbl">Kondisi</div><select id="beli-kondisi"><option>Bekas Normal</option><option>Bekas Mulus</option><option>Rusak Ringan</option><option>Baru</option></select></div>
+              <div class="fgrp"><div class="flbl">CPU</div><select id="beli-cpu"><option value="">Pilih CPU...</option></select></div>
+              <div class="fgrp"><div class="flbl">RAM</div><select id="beli-ram"><option value="">Pilih...</option><option>4 GB DDR3</option><option>8 GB DDR3</option><option>4 GB DDR4</option><option>8 GB DDR4</option><option>16 GB DDR4</option><option>32 GB DDR4</option><option>8 GB DDR5</option><option>16 GB DDR5</option><option>32 GB DDR5</option></select></div>
+              <div class="fgrp"><div class="flbl">Storage</div><select id="beli-storage"><option value="">Pilih...</option><option>128 GB SSD SATA</option><option>256 GB SSD SATA</option><option>512 GB SSD SATA</option><option>256 GB SSD NVMe</option><option>512 GB SSD NVMe</option><option>1 TB SSD NVMe</option><option>500 GB HDD</option><option>1 TB HDD</option></select></div>
+              <div class="fgrp"><div class="flbl">LCD</div><select id="beli-lcd"><option value="">Pilih...</option><option>13.3" FHD</option><option>14" HD</option><option>14" FHD</option><option>14" FHD IPS</option><option>14" QHD</option><option>15.6" FHD</option><option>15.6" FHD IPS</option><option>16" QHD</option></select></div>
+              <div class="fgrp"><div class="flbl">VGA</div><select id="beli-vga"><option value="">Pilih...</option><option>Intel UHD 620</option><option>Intel UHD 630</option><option>Intel Iris Xe</option><option>NVIDIA GTX 1650</option><option>NVIDIA RTX 3050</option><option>NVIDIA RTX 4050</option><option>AMD Radeon Graphics</option><option>Onboard</option></select></div>
+              <div class="fgrp"><div class="flbl">Tanggal Beli</div><input type="date" id="beli-tgl"></div>
+              <div class="fgrp"><div class="flbl">Harga Modal (Rp)</div><div class="pfx"><span>Rp</span><input type="number" id="beli-modal" oninput="calcBeliPrev()"></div></div>
+              <div class="fgrp"><div class="flbl">Estimasi Jual (Rp)</div><div class="pfx"><span>Rp</span><input type="number" id="beli-jual"></div></div>
+              <div class="fgrp"><div class="flbl">Sumber</div><input type="text" id="beli-sumber" placeholder="FB Marketplace..."></div>
+              <div class="fgrp fgrow"><div class="flbl">Catatan</div><input type="text" id="beli-cat"></div>
+            </div>
+            <div id="beli-prev" style="display:none;background:var(--bg3);border:1px solid var(--bd2);border-radius:8px;padding:11px;margin-top:11px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0"><span style="color:var(--mu)">Keluar dari Dana Restock</span><span class="mono" id="bp-keluar" style="color:var(--r)">—</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0"><span style="color:var(--mu)">Sisa Dana Restock</span><span class="mono" id="bp-sisa" style="color:var(--g)">—</span></div>
+            </div>
+            <div style="margin-top:12px"><button class="btn btn-g btn-full" onclick="prosesBeli()">✓ Catat Pembelian</button></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-head"><div class="card-title">Riwayat Pembelian</div></div><div id="beli-hist"><div class="empty">—</div></div></div>
+      </div>
+    </div>
+
+    <!-- ════ UPGRADE MODAL ════ -->
+    <div class="page" id="page-modal">
+      <div class="g3">
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--a),transparent)"></div><div class="metric-lbl" style="color:var(--a)">Dana Restock</div><div class="metric-val" id="upg-saldo">Rp 0</div><div class="metric-sub">Untuk upgrade</div></div>
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--v),transparent)"></div><div class="metric-lbl" style="color:var(--v)">Total Biaya Upgrade</div><div class="metric-val" id="upg-total">Rp 0</div><div class="metric-sub" id="upg-cnt">0 item</div></div>
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--c),transparent)"></div><div class="metric-lbl" style="color:var(--c)">Unit Terupgrade</div><div class="metric-val" id="upg-units">0</div><div class="metric-sub">unit laptop</div></div>
+      </div>
+      <div class="g2" style="align-items:start">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Catat Upgrade / Perbaikan</div><small style="color:var(--mu);font-size:10px">Multi-item per sesi</small></div>
+          <div class="card-body">
+            <div style="background:var(--ab);border:1px solid var(--abd);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:12px;color:var(--a)">Biaya dari Dana Restock → menambah harga modal unit.</div>
+            <div class="fg" style="margin-bottom:10px">
+              <div class="fgrp fgrow"><div class="flbl">Pilih Laptop</div><select id="upg-l" onchange="onUpgLaptop()"><option value="">— Pilih —</option></select></div>
+              <div class="fgrp fgrow"><div class="flbl">Pilih Unit (SN)</div><select id="upg-u" onchange="onUpgUnit()"><option value="">— Pilih SN —</option></select></div>
+            </div>
+            <div id="upg-unit-info" style="display:none;background:var(--bg3);border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:12px">
+              <div style="display:flex;justify-content:space-between"><span style="color:var(--mu)">SN</span><span class="mono" id="upg-ui-sn" style="color:var(--c)">—</span></div>
+              <div style="display:flex;justify-content:space-between;margin-top:3px"><span style="color:var(--mu)">Modal saat ini</span><span class="mono" id="upg-ui-modal" style="color:var(--a)">—</span></div>
+              <div style="display:flex;justify-content:space-between;margin-top:3px"><span style="color:var(--mu)">Riwayat upgrade</span><span id="upg-ui-hist" style="color:var(--v);font-size:11px">—</span></div>
+            </div>
+            <div class="fgrp" style="margin-bottom:10px"><div class="flbl">Tanggal</div><input type="date" id="upg-tgl" style="max-width:200px"></div>
+            <div class="stitle">Item Upgrade</div>
+            <div id="upg-items"></div>
+            <button class="btn btn-ghost btn-sm" onclick="addUpgRow()" style="width:100%;justify-content:center;margin-bottom:10px;border-style:dashed">+ Tambah Item</button>
+            <div id="upg-flow" style="display:none;background:var(--bg3);border-radius:8px;padding:10px 12px;margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0"><span style="color:var(--mu)">Modal Awal</span><span class="mono" id="upg-fl-l">—</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0"><span style="color:var(--mu)">+ Total Biaya</span><span class="mono" id="upg-fl-b" style="color:var(--a)">—</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-top:1px solid var(--bd);margin-top:4px;font-weight:700"><span style="color:var(--tx)">= Modal Baru</span><span class="mono" id="upg-fl-n" style="color:var(--g)">—</span></div>
+            </div>
+            <button class="btn btn-a btn-full" onclick="prosesUpgrade()">⬆ Catat Upgrade</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-head"><div class="card-title">Log Upgrade Terbaru</div></div>
+          <div class="tw"><table><thead><tr><th>Tgl</th><th>Laptop</th><th>SN</th><th>Jenis</th><th>Biaya</th><th>Modal Baru</th></tr></thead>
+          <tbody id="upg-table"><tr><td colspan="6" class="empty">—</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ PENCAIRAN ════ -->
+    <div class="page" id="page-pencairan">
+      <div class="g2" style="align-items:start">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Cairkan / Tarik Dana</div></div>
+          <div class="card-body">
+            <div class="fg">
+              <div class="fgrp fgrow"><div class="flbl">Pos Keuangan</div><select id="w-pos" onchange="showWBal()"><option value="dana_restock">Dana Restock</option><option value="tabungan_kas">Tabungan Kas</option><option value="gaji">Gaji / Prive</option><option value="operasional">Operasional COD</option></select></div>
+              <div class="fgrp fgrow" style="background:var(--bg3);border-radius:8px;padding:10px 12px"><div class="flbl">Saldo</div><div class="mono" style="font-size:19px;margin-top:2px" id="w-saldo">Rp 0</div></div>
+              <div class="fgrp fgrow"><div class="flbl">Jumlah (Rp)</div><div class="pfx"><span>Rp</span><input type="number" id="w-amount"></div></div>
+              <div class="fgrp"><div class="flbl">Tanggal</div><input type="date" id="w-tgl"></div>
+              <div class="fgrp"><div class="flbl">Kategori</div><select id="w-kat"><option>Kebutuhan Pribadi</option><option>Beli Stok</option><option>Biaya Operasional</option><option>Tabungan</option><option>Investasi</option><option>Lainnya</option></select></div>
+              <div class="fgrp fgrow"><div class="flbl">Keterangan</div><input type="text" id="w-note" placeholder="Gaji bulan Maret..."></div>
+            </div>
+            <div style="margin-top:12px"><button class="btn btn-r btn-full" onclick="prosesWithdraw()">↓ Cairkan Dana</button></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div class="card-head"><div class="card-title">Saldo Semua Pos</div></div>
+            <div class="card-body" style="padding:12px">
+              <div class="pos-box" style="background:var(--cb);border:1px solid var(--cbd)"><span style="font-size:12px;color:var(--c);font-weight:600">Dana Restock</span><span class="mono" id="ws-r">Rp 0</span></div>
+              <div class="pos-box" style="background:var(--bb);border:1px solid var(--bbd)"><span style="font-size:12px;color:var(--b);font-weight:600">Tabungan Kas</span><span class="mono" id="ws-k">Rp 0</span></div>
+              <div class="pos-box" style="background:var(--ab);border:1px solid var(--abd)"><span style="font-size:12px;color:var(--a);font-weight:600">Gaji / Prive</span><span class="mono" id="ws-g">Rp 0</span></div>
+              <div class="pos-box" style="background:var(--rb);border:1px solid var(--rbd)"><span style="font-size:12px;color:var(--r);font-weight:600">Operasional COD</span><span class="mono" id="ws-o">Rp 0</span></div>
+              <div style="border-top:1px solid var(--bd2);padding-top:8px;display:flex;justify-content:space-between;font-weight:700"><span>Total Aset Bisnis</span><span class="mono" id="ws-tot">Rp 0</span></div>
+            </div>
+          </div>
+          <div class="card"><div class="card-head"><div class="card-title">Riwayat Pencairan</div></div><div id="w-hist"><div class="empty">—</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ RIWAYAT JUAL ════ -->
+    <div class="page" id="page-riwayat">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="stitle" style="margin:0">Riwayat Penjualan</div>
+        <button class="btn btn-ghost btn-sm admin-only" onclick="exportCSV()">↓ CSV</button>
+      </div>
+      <div class="filters">
+        <select id="rw-bln" onchange="renderRiwayat()"><option value="">Semua Bulan</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option><option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select>
+        <select id="rw-thn" onchange="renderRiwayat()"><option value="">Semua Tahun</option></select>
+        <input type="text" id="rw-q" placeholder="Cari laptop/SN/pembeli..." style="max-width:220px" oninput="renderRiwayat()">
+      </div>
+      <div id="rw-rekap" style="display:none;margin-bottom:12px">
+        <div class="g4">
+          <div class="metric" style="margin-bottom:0"><div class="metric-lbl" style="color:var(--v)">Omzet</div><div class="metric-val" id="rw-omzet">—</div></div>
+          <div class="metric admin-only" style="margin-bottom:0"><div class="metric-lbl" style="color:var(--g)">Profit</div><div class="metric-val" id="rw-profit">—</div></div>
+          <div class="metric" style="margin-bottom:0"><div class="metric-lbl" style="color:var(--mu)">Unit</div><div class="metric-val" id="rw-unit">—</div></div>
+          <div class="metric admin-only" style="margin-bottom:0"><div class="metric-lbl" style="color:var(--b)">Avg Profit</div><div class="metric-val" id="rw-avg">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="tw"><table>
+          <thead><tr><th>Tgl Jual</th><th>Laptop</th><th>SN</th><th>Pembeli</th><th>Bayar</th><th>Harga Jual</th><th class="admin-only">Profit</th><th>Garansi</th><th>Aksi</th></tr></thead>
+          <tbody id="rw-body"><tr><td colspan="9" class="empty">—</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ════ LAPORAN BULANAN ════ -->
+    <div class="page" id="page-laporan">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="stitle" style="margin:0">Laporan Bulanan</div>
+        <div style="display:flex;gap:8px"><select id="lap-thn" onchange="loadLaporan()" style="width:90px"></select><button class="btn btn-ghost btn-sm" onclick="exportCSV()">↓ CSV</button></div>
+      </div>
+      <div class="g3">
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--v),transparent)"></div><div class="metric-lbl" style="color:var(--v)">Total Omzet</div><div class="metric-val" id="lap-omzet">—</div></div>
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--g),transparent)"></div><div class="metric-lbl" style="color:var(--g)">Total Profit</div><div class="metric-val" id="lap-profit">—</div></div>
+        <div class="metric"><div class="metric-glow" style="background:linear-gradient(90deg,var(--b),transparent)"></div><div class="metric-lbl" style="color:var(--b)">Unit Terjual</div><div class="metric-val" id="lap-unit">—</div></div>
+      </div>
+      <div class="g2" style="margin-bottom:14px">
+        <div class="card"><div class="card-head"><div class="card-title">Omzet per Bulan</div></div><div class="card-body"><div class="mchart" id="lap-co"></div></div></div>
+        <div class="card"><div class="card-head"><div class="card-title">Profit per Bulan</div></div><div class="card-body"><div class="mchart" id="lap-cp"></div></div></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="tw"><table><thead><tr><th>Bulan</th><th>Unit</th><th>Omzet</th><th>Profit</th><th>Restock</th><th>Kas</th><th>Gaji</th><th>Ops</th><th>Margin</th></tr></thead>
+        <tbody id="lap-body"><tr><td colspan="9" class="empty">—</td></tr></tbody></table></div>
+      </div>
+      <div class="card"><div class="card-head"><div class="card-title">Histori Laptop Terjual</div></div>
+        <div class="tw"><table><thead><tr><th>Bulan</th><th>Laptop</th><th>SN</th><th>Spesifikasi</th><th>Pembeli</th><th>Harga Jual</th><th class="admin-only">Profit</th><th>Upgrade?</th></tr></thead>
+        <tbody id="lap-hist"><tr><td colspan="8" class="empty">—</td></tr></tbody></table></div>
+      </div>
+    </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ════ MODAL: LAPTOP FORM ════ -->
+<div class="modal-bg" id="modal-laptop">
+  <div class="modal-box">
+    <div class="modal-head"><span class="modal-title" id="ml-title">Tambah Laptop</span><button class="modal-close" onclick="closeModal('modal-laptop')">✕</button></div>
+    <input type="hidden" id="ml-id">
+    <div class="fg">
+      <div class="fgrp"><div class="flbl">Merek</div><select id="ml-merek"><option>Lenovo</option><option>Dell</option><option>HP</option><option>Asus</option><option>Acer</option><option>MSI</option><option>Lainnya</option></select></div>
+      <div class="fgrp"><div class="flbl">Model</div><input type="text" id="ml-model"></div>
+      <div class="fgrp fgrow"><div class="flbl">CPU</div><select id="ml-cpu"><option value="">Pilih...</option></select></div>
+      <div class="fgrp"><div class="flbl">RAM</div><select id="ml-ram"><option value="">Pilih...</option><option>4 GB DDR3</option><option>8 GB DDR3</option><option>8 GB DDR4</option><option>16 GB DDR4</option><option>32 GB DDR4</option><option>16 GB DDR5</option><option>32 GB DDR5</option></select></div>
+      <div class="fgrp"><div class="flbl">Storage</div><select id="ml-storage"><option value="">Pilih...</option><option>256 GB SSD SATA</option><option>512 GB SSD SATA</option><option>256 GB SSD NVMe</option><option>512 GB SSD NVMe</option><option>1 TB SSD NVMe</option><option>500 GB HDD</option></select></div>
+      <div class="fgrp"><div class="flbl">LCD</div><select id="ml-lcd"><option value="">Pilih...</option><option>14" FHD</option><option>14" FHD IPS</option><option>14" QHD</option><option>15.6" FHD</option><option>15.6" FHD IPS</option><option>16" QHD</option></select></div>
+      <div class="fgrp"><div class="flbl">VGA</div><select id="ml-vga"><option value="">Pilih...</option><option>Intel UHD 620</option><option>Intel Iris Xe</option><option>NVIDIA GTX 1650</option><option>NVIDIA RTX 3050</option><option>AMD Radeon</option><option>Onboard</option></select></div>
+      <div class="fgrp"><div class="flbl">Kondisi</div><select id="ml-kondisi"><option>Bekas Normal</option><option>Bekas Mulus</option><option>Rusak Ringan</option><option>Baru</option></select></div>
+      <div class="fgrp"><div class="flbl">Harga Modal (Rp)</div><div class="pfx"><span>Rp</span><input type="number" id="ml-modal"></div></div>
+      <div class="fgrp"><div class="flbl">Harga Jual (Rp)</div><div class="pfx"><span>Rp</span><input type="number" id="ml-jual"></div></div>
+      <div class="fgrp"><div class="flbl">Sumber</div><input type="text" id="ml-sumber"></div>
+      <div class="fgrp"><div class="flbl">Catatan</div><input type="text" id="ml-cat"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-g" onclick="saveLaptop()">Simpan</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-laptop')">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ MODAL: UNIT / SN ════ -->
+<div class="modal-bg" id="modal-units">
+  <div class="modal-box" style="max-width:640px">
+    <div class="modal-head"><span class="modal-title" id="mu-title">Unit Stok</span><button class="modal-close" onclick="closeModal('modal-units')">✕</button></div>
+    <button class="btn btn-g btn-sm admin-only" onclick="showAddUnitForm()" style="margin-bottom:12px">+ Tambah Unit / SN</button>
+    <div id="mu-add-form" style="display:none;background:var(--bg3);border-radius:10px;padding:14px;margin-bottom:12px">
+      <div class="fg" style="margin-bottom:10px">
+        <div class="fgrp"><div class="flbl">Serial Number</div><input type="text" id="nu-sn" placeholder="SN/IMEI" style="text-transform:uppercase"></div>
+        <div class="fgrp"><div class="flbl">Tgl Beli</div><input type="date" id="nu-tgl"></div>
+        <div class="fgrp"><div class="flbl">Harga Modal Unit (Rp)</div><div class="pfx"><span>Rp</span><input type="number" id="nu-modal"></div></div>
+        <div class="fgrp"><div class="flbl">Catatan</div><input type="text" id="nu-cat"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-g" onclick="saveUnit()">Simpan</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('mu-add-form').style.display='none'">Batal</button>
+      </div>
+    </div>
+    <div class="tw"><table><thead><tr><th>SN</th><th>Tgl Beli</th><th>Modal Unit</th><th>Status</th><th>Upgrade</th><th class="admin-only">Aksi</th></tr></thead>
+    <tbody id="mu-body"><tr><td colspan="6" class="empty">—</td></tr></tbody></table></div>
+  </div>
+</div>
+
+<!-- ════ MODAL: PROFIL ════ -->
+<div class="modal-bg" id="modal-profile">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-head"><span class="modal-title">⚙ Profil & Pengaturan</span><button class="modal-close" onclick="closeModal('modal-profile')">✕</button></div>
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;margin:0 auto 10px" id="prof-av"></div>
+      <div style="font-size:15px;font-weight:700" id="prof-name">—</div>
+      <div style="font-size:11px;color:var(--mu);margin-top:3px" id="prof-role">—</div>
+    </div>
+    <div class="div"></div>
+    <div class="stitle">Ganti Password</div>
+    <div class="fgrp" style="margin-bottom:9px"><div class="flbl">Password Lama</div><input type="password" id="cp-old"></div>
+    <div class="fgrp" style="margin-bottom:9px"><div class="flbl">Password Baru (min. 4 karakter)</div><input type="password" id="cp-new"></div>
+    <div class="fgrp" style="margin-bottom:14px"><div class="flbl">Konfirmasi</div><input type="password" id="cp-conf"></div>
+    <button class="btn btn-b btn-full" onclick="changePass()">Simpan Password</button>
+    <button class="btn btn-r btn-full" style="margin-top:8px" onclick="doLogout()">↩ Logout</button>
+    <div style="margin-top:14px;padding:10px 12px;background:var(--ab);border:1px solid var(--abd);border-radius:8px;font-size:11px;color:var(--a)">
+      ⚠️ Data tersimpan di browser ini saja (localStorage). Export CSV secara berkala sebagai backup.
+    </div>
+  </div>
+</div>
+
+<!-- ════ INVOICE PRINT ════ -->
+<div id="invoice-area">
+  <div class="inv-h"><div class="inv-shop">LAPTOP MGR STORE</div><div id="inv-sub"></div></div>
+  <div class="inv-row"><span>No. Invoice</span><b id="inv-no">—</b></div>
+  <div class="inv-row"><span>Kasir</span><b id="inv-kasir">—</b></div>
+  <hr class="inv-hr">
+  <div style="font-weight:bold;margin-bottom:4px;font-size:12pt" id="inv-laptop">—</div>
+  <div class="inv-row"><span>Serial Number</span><b id="inv-sn">—</b></div>
+  <div class="inv-row"><span>Spesifikasi</span><b id="inv-spek">—</b></div>
+  <div class="inv-row"><span>Kondisi</span><b id="inv-kondisi">—</b></div>
+  <div class="inv-row"><span>Metode</span><b id="inv-met">—</b></div>
+  <div class="inv-row"><span>Pembeli</span><b id="inv-pembeli">—</b></div>
+  <hr class="inv-hr">
+  <div class="inv-total"><span>TOTAL</span><span id="inv-total">—</span></div>
+  <div class="inv-warranty"><b>GARANSI TOKO</b><div id="inv-warranty">—</div></div>
+  <div class="inv-foot"><div>Terima kasih telah berbelanja!</div><div>Barang tidak dapat dikembalikan kecuali ada garansi.</div></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// STATE — semua data di localStorage (persist antar sesi browser)
+// ═══════════════════════════════════════════════════════════════════
+const DB_KEY = 'lm_data_v4';
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return null;
+}
+
+function saveDB() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(S)); }
+  catch(e) { toast('⚠ Gagal simpan data: '+e.message, 'e'); }
+}
+
+// Inisialisasi state default
+const DEFAULT = {
+  laptops: [],
+  units: [],       // { id, laptop_id, sn, tgl_beli, harga_modal, status, catatan, upgrades:[] }
+  sales: [],
+  purchases: [],
+  upgrades: [],
+  withdrawals: [],
+  balances: { dana_restock:0, tabungan_kas:0, gaji:0, operasional:0 },
+  acc: { modal_kembali:0, tambahan_modal:0, total_profit:0 },
+  nL:1, nU:1, nS:1, nP:1, nUpg:1, nW:1
+};
+
+let S = loadDB() || JSON.parse(JSON.stringify(DEFAULT));
+
+// ═══════════════════════════════════════════════════════════════════
+// AUTH (localStorage-based, no server needed)
+// ═══════════════════════════════════════════════════════════════════
+// Akun tersimpan di state agar password bisa diubah
+if (!S.accounts) {
+  S.accounts = [
+    { username:'admin',     pass: btoa('admin123'),  role:'admin',    name:'Administrator' },
+    { username:'karyawan1', pass: btoa('kar123'),     role:'karyawan', name:'Karyawan Satu' },
+  ];
+  saveDB();
+}
+
+let ME = null; // user yang login saat ini
+
+function doLogin() {
+  const u = document.getElementById('lc-user').value.trim();
+  const p = document.getElementById('lc-pass').value;
+  const err = document.getElementById('lc-err');
+  err.style.display = 'none';
+  if (!u || !p) { err.textContent='Username & password wajib!'; err.style.display='block'; return; }
+  const acc = S.accounts.find(a => a.username===u && a.pass===btoa(p));
+  if (!acc) { err.textContent='Username atau password salah!'; err.style.display='block'; document.getElementById('lc-pass').value=''; return; }
+  ME = { username: acc.username, role: acc.role, name: acc.name };
+  // Simpan session (8 jam)
+  const session = { user: ME, exp: Date.now() + 8*3600*1000 };
+  localStorage.setItem('lm_session', JSON.stringify(session));
+  startApp();
+}
+
+function doLogout() {
+  ME = null;
+  localStorage.removeItem('lm_session');
+  closeModal('modal-profile');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('main-app').style.display = 'none';
+  document.getElementById('lc-user').value = '';
+  document.getElementById('lc-pass').value = '';
+  document.getElementById('lc-err').style.display = 'none';
+}
+
+function changePass() {
+  const old = document.getElementById('cp-old').value;
+  const nw  = document.getElementById('cp-new').value;
+  const cf  = document.getElementById('cp-conf').value;
+  if (!old||!nw||!cf) return toast('Semua field wajib!','e');
+  const acc = S.accounts.find(a=>a.username===ME.username);
+  if (!acc || acc.pass !== btoa(old)) return toast('Password lama salah!','e');
+  if (nw.length < 4) return toast('Min. 4 karakter!','e');
+  if (nw !== cf) return toast('Konfirmasi tidak cocok!','e');
+  acc.pass = btoa(nw);
+  saveDB();
+  toast('Password berhasil diubah! 🎉');
+  closeModal('modal-profile');
+  ['cp-old','cp-new','cp-conf'].forEach(id=>document.getElementById(id).value='');
+}
+
+const isAdmin = () => ME?.role === 'admin';
+const today   = () => new Date().toISOString().split('T')[0];
+const rp      = n  => 'Rp ' + Math.round(n||0).toLocaleString('id-ID');
+const MN      = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const MNFULL  = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+
+function toast(msg, type='s'){const t=document.getElementById('toast');t.textContent=msg;t.className='show '+type;clearTimeout(t._t);t._t=setTimeout(()=>t.className='',3500);}
+
+// ═══════════════════════════════════════════════════════════════════
+// CPU DATA
+// ═══════════════════════════════════════════════════════════════════
+const CPU_INTEL=['Intel Core i3-4005U (Gen4)','Intel Core i5-4200U (Gen4)','Intel Core i7-4500U (Gen4)','Intel Core i5-5200U (Gen5)','Intel Core i7-5500U (Gen5)','Intel Core i3-6006U (Gen6)','Intel Core i5-6200U (Gen6)','Intel Core i7-6500U (Gen6)','Intel Core i7-6700HQ (Gen6)','Intel Core i3-7020U (Gen7)','Intel Core i5-7200U (Gen7)','Intel Core i7-7500U (Gen7)','Intel Core i7-7700HQ (Gen7)','Intel Core i3-8130U (Gen8)','Intel Core i5-8250U (Gen8)','Intel Core i5-8265U (Gen8)','Intel Core i5-8300H (Gen8)','Intel Core i5-8350U (Gen8)','Intel Core i7-8550U (Gen8)','Intel Core i7-8565U (Gen8)','Intel Core i7-8750H (Gen8)','Intel Core i5-9300H (Gen9)','Intel Core i7-9750H (Gen9)','Intel Core i3-10110U (Gen10)','Intel Core i5-10210U (Gen10)','Intel Core i5-10300H (Gen10)','Intel Core i5-1035G1 (Gen10)','Intel Core i7-10510U (Gen10)','Intel Core i7-10750H (Gen10)','Intel Core i7-1065G7 (Gen10)','Intel Core i3-1115G4 (Gen11)','Intel Core i5-1135G7 (Gen11)','Intel Core i5-11300H (Gen11)','Intel Core i5-11400H (Gen11)','Intel Core i7-1165G7 (Gen11)','Intel Core i7-11800H (Gen11)','Intel Core i3-1215U (Gen12)','Intel Core i5-1235U (Gen12)','Intel Core i5-1240P (Gen12)','Intel Core i5-12500H (Gen12)','Intel Core i7-1255U (Gen12)','Intel Core i7-1260P (Gen12)','Intel Core i7-12700H (Gen12)'];
+const CPU_AMD=['AMD Ryzen 3 3200U','AMD Ryzen 5 3500U','AMD Ryzen 7 3700U','AMD Ryzen 3 4300U','AMD Ryzen 5 4500U','AMD Ryzen 5 4600H','AMD Ryzen 7 4700U','AMD Ryzen 7 4800H','AMD Ryzen 9 4900H','AMD Ryzen 5 5500U','AMD Ryzen 5 5600H','AMD Ryzen 7 5700U','AMD Ryzen 7 5800H','AMD Ryzen 9 5900HX','AMD Ryzen 5 6600H','AMD Ryzen 7 6800H','AMD Ryzen 9 6900HX','AMD Ryzen 5 7530U','AMD Ryzen 7 7730U','AMD Ryzen 9 7940HX'];
+const UPGRADE_TYPES={'RAM':['Upgrade RAM 4GB→8GB','Upgrade RAM 8GB→16GB','Upgrade RAM 16GB→32GB','Ganti RAM Rusak'],'Storage':['Upgrade SSD 128GB→256GB','Upgrade SSD 256GB→512GB','Ganti HDD ke SSD','Tambah SSD NVMe'],'Layar':['Ganti LCD Pecah','Ganti LCD Bergaris','Upgrade ke IPS'],'Baterai':['Ganti Baterai Lemah','Ganti Charger','Perbaikan Port Charger'],'Keyboard':['Ganti Keyboard Rusak','Ganti Touchpad'],'Hardware':['Servis Mainboard','Ganti Thermal Paste','Bersih Kipas','Perbaikan Engsel'],'Casing':['Repaint Casing','Poles Casing','Ganti Back Cover'],'Software':['Instal Windows 10','Instal Windows 11','Aktivasi Windows','Instal Office + Driver'],'Lainnya':['Lainnya (Tulis Manual)']};
+
+function populateCPU(id){const s=document.getElementById(id);if(!s)return;s.innerHTML='<option value="">Pilih CPU...</option>';const gi=document.createElement('optgroup');gi.label='Intel';CPU_INTEL.forEach(c=>gi.appendChild(new Option(c,c)));const ga=document.createElement('optgroup');ga.label='AMD';CPU_AMD.forEach(c=>ga.appendChild(new Option(c,c)));s.appendChild(gi);s.appendChild(ga);}
+function buildUpgOpts(){let h='<option value="">Pilih jenis...</option>';for(const[cat,items]of Object.entries(UPGRADE_TYPES))h+=`<optgroup label="${cat}">`+items.map(i=>`<option>${i}</option>`).join('')+'</optgroup>';return h;}
+
+// ═══════════════════════════════════════════════════════════════════
+// APP INIT
+// ═══════════════════════════════════════════════════════════════════
+function startApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+  const app = document.getElementById('main-app');
+  if (isAdmin()) app.classList.add('is-admin'); else app.classList.remove('is-admin');
+  // Sidebar
+  const init = ME.name?.[0]?.toUpperCase()||'U';
+  const av = document.getElementById('sb-av');
+  av.textContent = init;
+  av.style.background = isAdmin()?'var(--gb)':'var(--bb)';
+  av.style.color = isAdmin()?'var(--g)':'var(--b)';
+  document.getElementById('sb-name').textContent = ME.name;
+  document.getElementById('sb-role').textContent = isAdmin()?'👑 Admin':'👤 Karyawan';
+  document.getElementById('tb-date').textContent = new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  populateCPU('ml-cpu'); populateCPU('beli-cpu');
+  initTahunDrop();
+  navTo(isAdmin()?'dashboard':'inventaris');
+}
+
+const ADMIN_PAGES = ['dashboard','pembelian','modal','pencairan','laporan'];
+const PTITLES = {dashboard:'Dashboard',inventaris:'Inventaris Stok',penjualan:'Catat Penjualan',pembelian:'Pembelian Stok',modal:'Manajemen Modal',pencairan:'Pencairan Dana',riwayat:'Riwayat Penjualan',laporan:'Laporan Bulanan'};
+const PLOAD   = {dashboard:loadDash,inventaris:renderInv,penjualan:loadSellForm,pembelian:loadBeli,modal:loadModal,pencairan:loadPencairan,riwayat:renderRiwayat,laporan:loadLaporan};
+
+function navTo(page, btn) {
+  if (!isAdmin() && ADMIN_PAGES.includes(page)) return toast('Akses ditolak. Hanya Admin.','e');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('tb-title').textContent = PTITLES[page]||page;
+  PLOAD[page]?.();
+}
+function reloadPage(){const p=document.querySelector('.page.active')?.id?.replace('page-','');if(p)PLOAD[p]?.();}
+function openModal(id){document.getElementById(id)?.classList.add('open');}
+function closeModal(id){document.getElementById(id)?.classList.remove('open');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open'));});
+
+function openProfile(){
+  const av=document.getElementById('prof-av');
+  av.textContent=ME.name?.[0]?.toUpperCase()||'U';
+  av.style.background=isAdmin()?'var(--gb)':'var(--bb)';
+  av.style.color=isAdmin()?'var(--g)':'var(--b)';
+  document.getElementById('prof-name').textContent=ME.name;
+  document.getElementById('prof-role').textContent=ME.role;
+  openModal('modal-profile');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ALOKASI DANA 50-30-15-5 (inti bisnis)
+// ═══════════════════════════════════════════════════════════════════
+function alokasi(modal, jual) {
+  const p=jual-modal, t=Math.round(p*.50), k=Math.round(p*.30), g=Math.round(p*.15), o=p-t-k-g;
+  return { profit:p, tambahan:t, kas:k, gaji:g, ops:o, restock_total:modal+t };
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════════
+function loadDash() {
+  const b=S.balances, a=S.acc;
+  const ma=(b.dana_restock||0)+(a.total_profit||0);
+  document.getElementById('dh-ma').textContent=rp(ma);
+  document.getElementById('dh-dr').textContent='Restock: '+rp(b.dana_restock);
+  document.getElementById('dh-tp').textContent='Profit: '+rp(a.total_profit);
+  document.getElementById('dh-trx').textContent=S.sales.length;
+  document.getElementById('dh-mk').textContent=rp(a.modal_kembali);
+  document.getElementById('dh-tm').textContent=rp(a.tambahan_modal);
+  document.getElementById('dh-restock').textContent=rp(b.dana_restock);
+  document.getElementById('dh-profit').textContent=rp(a.total_profit);
+  document.getElementById('dm-kas').textContent=rp(b.tabungan_kas);
+  document.getElementById('dm-gaji').textContent=rp(b.gaji);
+  document.getElementById('dm-ops').textContent=rp(b.operasional);
+  document.getElementById('dm-aset').textContent=rp(b.dana_restock+b.tabungan_kas+b.gaji+b.operasional);
+  document.getElementById('sb-modal').textContent=rp(ma);
+  // Bar chart
+  const bars=[{l:'Dana Restock',v:b.dana_restock,c:'var(--g)'},{l:'Tabungan Kas',v:b.tabungan_kas,c:'var(--b)'},{l:'Gaji / Prive',v:b.gaji,c:'var(--a)'},{l:'Operasional',v:b.operasional,c:'var(--r)'}];
+  const mx=Math.max(...bars.map(x=>x.v),1);
+  document.getElementById('d-bars').innerHTML=bars.map(x=>`<div class="bar-row"><div class="bar-lbl">${x.l}</div><div class="bar-track"><div class="bar-fill" style="width:${(x.v/mx*100).toFixed(1)}%;background:${x.c}"></div></div><div class="bar-val" style="color:${x.c}">${rp(x.v)}</div></div>`).join('');
+  // Recent
+  const el=document.getElementById('d-recent');
+  el.innerHTML=[...S.sales].reverse().slice(0,7).map(s=>`<div style="padding:9px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12.5px;font-weight:600;color:var(--tx)">${s.merek} ${s.model}</div><div style="font-size:10px;color:var(--mu)">SN:${s.sn} · ${s.tgl_jual} · ${s.metode}</div></div><div style="text-align:right"><div class="mono" style="color:var(--g);font-size:12px">+${rp(s.profit)}</div><div class="mono" style="color:var(--mu);font-size:10px">${rp(s.jual)}</div></div></div>`).join('')||'<div class="empty">Belum ada penjualan</div>';
+  // Alerts
+  const low=S.laptops.filter(l=>unitsByLaptop(l.id).filter(u=>u.status==='tersedia').length<=1);
+  const upgLaptops=[...new Set(S.upgrades.map(u=>u.laptop_id))].map(lid=>{const l=S.laptops.find(x=>x.id===lid);return l?{...l,cnt:S.upgrades.filter(u=>u.laptop_id===lid).length}:null;}).filter(Boolean);
+  document.getElementById('d-alerts').style.display=(low.length||upgLaptops.length)?'block':'none';
+  document.getElementById('d-lowstock').innerHTML=low.map(l=>{const stok=unitsByLaptop(l.id).filter(u=>u.status==='tersedia').length;return`<div style="padding:9px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between"><span style="font-size:12px;font-weight:600;color:var(--tx)">${l.merek} ${l.model}</span><span class="tag ${stok===0?'tr':'ta'}">${stok===0?'HABIS':stok+' unit'}</span></div>`;}).join('')||'<div class="empty">—</div>';
+  document.getElementById('d-upgraded').innerHTML=upgLaptops.map(l=>`<div style="padding:9px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between"><div><div style="font-size:12px;font-weight:600;color:var(--tx)">${l.merek} ${l.model}</div><div style="font-size:10px;color:var(--mu)">${l.cnt} item upgrade</div></div><span class="tag tv">Upgraded</span></div>`).join('')||'<div class="empty">—</div>';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INVENTARIS
+// ═══════════════════════════════════════════════════════════════════
+const unitsByLaptop = lid => S.units.filter(u=>u.laptop_id===lid);
+const hasUpgrade    = lid => S.upgrades.some(u=>u.laptop_id===lid);
+
+function renderInv() {
+  const q    =(document.getElementById('inv-q').value||'').toLowerCase();
+  const sort = document.getElementById('inv-sort').value;
+  const fupg = document.getElementById('inv-fupg').value;
+  let d = S.laptops.filter(l=>{
+    if(!`${l.merek} ${l.model} ${l.cpu||''}`.toLowerCase().includes(q)) return false;
+    const upg=hasUpgrade(l.id);
+    if(fupg==='1'&&!upg) return false;
+    if(fupg==='0'&&upg)  return false;
+    return true;
+  });
+  if(sort==='harga_asc')  d=[...d].sort((a,b)=>a.harga_jual-b.harga_jual);
+  if(sort==='harga_desc') d=[...d].sort((a,b)=>b.harga_jual-a.harga_jual);
+  if(sort==='margin_desc')d=[...d].sort((a,b)=>((b.harga_jual-b.harga_modal)/b.harga_modal||0)-((a.harga_jual-a.harga_modal)/a.harga_modal||0));
+  if(sort==='stok_desc')  d=[...d].sort((a,b)=>unitsByLaptop(b.id).filter(u=>u.status==='tersedia').length-unitsByLaptop(a.id).filter(u=>u.status==='tersedia').length);
+  document.getElementById('inv-count').textContent=d.length;
+  const tb=document.getElementById('inv-body');
+  if(!d.length){tb.innerHTML='<tr><td colspan="10" class="empty">Belum ada laptop. Tambahkan dulu!</td></tr>';return;}
+  tb.innerHTML=d.map((l,i)=>{
+    const stok=unitsByLaptop(l.id).filter(u=>u.status==='tersedia').length;
+    const total=unitsByLaptop(l.id).length;
+    const m=l.harga_modal?((l.harga_jual-l.harga_modal)/l.harga_modal*100).toFixed(1):0;
+    const sc=stok===0?'tr':stok<=1?'ta':'tg';
+    const spek=[l.cpu,l.ram,l.storage].filter(Boolean).join(' · ')||'—';
+    return`<tr>
+      <td style="color:var(--dim)">${i+1}</td>
+      <td class="tx">${l.merek} ${l.model}</td>
+      <td style="font-size:10.5px;max-width:150px;color:var(--mu)">${spek}</td>
+      <td><span class="tag tdim">${l.kondisi||'—'}</span></td>
+      <td>${hasUpgrade(l.id)?'<span class="tag tv">⬆ Upgraded</span>':'<span class="tag tdim">Normal</span>'}</td>
+      <td class="mn admin-only">${rp(l.harga_modal)}</td>
+      <td class="mn">${rp(l.harga_jual)}</td>
+      <td class="admin-only"><span class="tag tg">${m}%</span></td>
+      <td><span class="tag ${sc}">${stok} tersedia</span> <span class="tag tdim">${total} total</span></td>
+      <td style="display:flex;gap:4px">
+        <button class="btn btn-b btn-sm" onclick="openUnitsModal(${l.id},'${l.merek} ${l.model}')">SN</button>
+        ${isAdmin()?`<button class="btn btn-ghost btn-sm" onclick="editLaptop(${l.id})">Edit</button><button class="btn btn-r btn-sm" onclick="delLaptop(${l.id})">✕</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+  if(!isAdmin()) document.querySelectorAll('th.admin-only,td.admin-only').forEach(el=>el.style.display='none');
+}
+
+function openLaptopForm(){document.getElementById('ml-id').value='';document.getElementById('ml-title').textContent='Tambah Laptop';['ml-model','ml-sumber','ml-cat','ml-modal','ml-jual'].forEach(id=>document.getElementById(id).value='');openModal('modal-laptop');}
+function editLaptop(id){const l=S.laptops.find(x=>x.id===id);if(!l)return;document.getElementById('ml-id').value=l.id;document.getElementById('ml-merek').value=l.merek;document.getElementById('ml-model').value=l.model;document.getElementById('ml-cpu').value=l.cpu||'';document.getElementById('ml-ram').value=l.ram||'';document.getElementById('ml-storage').value=l.storage||'';document.getElementById('ml-lcd').value=l.lcd||'';document.getElementById('ml-vga').value=l.vga||'';document.getElementById('ml-kondisi').value=l.kondisi;document.getElementById('ml-modal').value=l.harga_modal;document.getElementById('ml-jual').value=l.harga_jual;document.getElementById('ml-sumber').value=l.sumber||'';document.getElementById('ml-cat').value=l.catatan||'';document.getElementById('ml-title').textContent='Edit Laptop';openModal('modal-laptop');}
+function saveLaptop(){
+  const id=+document.getElementById('ml-id').value||0;
+  const d={merek:document.getElementById('ml-merek').value,model:document.getElementById('ml-model').value.trim(),cpu:document.getElementById('ml-cpu').value,ram:document.getElementById('ml-ram').value,storage:document.getElementById('ml-storage').value,lcd:document.getElementById('ml-lcd').value,vga:document.getElementById('ml-vga').value,kondisi:document.getElementById('ml-kondisi').value,harga_modal:+document.getElementById('ml-modal').value||0,harga_jual:+document.getElementById('ml-jual').value||0,sumber:document.getElementById('ml-sumber').value,catatan:document.getElementById('ml-cat').value};
+  if(!d.merek||!d.model)return toast('Merek dan model wajib!','e');
+  if(id){const idx=S.laptops.findIndex(x=>x.id===id);S.laptops[idx]={...S.laptops[idx],...d};toast('Laptop diperbarui!');}
+  else{S.laptops.push({id:S.nL++,...d});toast('Laptop ditambahkan!');}
+  saveDB();closeModal('modal-laptop');renderInv();
+}
+function delLaptop(id){
+  if(!confirm('Hapus laptop? Unit-unitnya juga akan ikut terhapus.'))return;
+  S.laptops=S.laptops.filter(x=>x.id!==id);
+  S.units=S.units.filter(u=>u.laptop_id!==id);
+  saveDB();renderInv();toast('Laptop dihapus.');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// UNITS / SERIAL NUMBER
+// ═══════════════════════════════════════════════════════════════════
+let CUR_LID = null;
+function openUnitsModal(lid, name){CUR_LID=lid;document.getElementById('mu-title').textContent='Unit: '+name;document.getElementById('mu-add-form').style.display='none';document.getElementById('nu-tgl').value=today();const l=S.laptops.find(x=>x.id===lid);if(l)document.getElementById('nu-modal').value=l.harga_modal||'';renderUnits();openModal('modal-units');}
+function renderUnits(){
+  const units=S.units.filter(u=>u.laptop_id===CUR_LID);
+  const tb=document.getElementById('mu-body');
+  if(!units.length){tb.innerHTML='<tr><td colspan="6" class="empty">Belum ada unit / SN</td></tr>';return;}
+  tb.innerHTML=units.map(u=>{const upgs=S.upgrades.filter(x=>x.unit_id===u.id);return`<tr><td class="tx mono" style="font-size:11px">${u.sn}</td><td class="mn" style="font-size:10px">${u.tgl_beli||'—'}</td><td class="mn">${rp(u.harga_modal)}</td><td><span class="tag ${u.status==='tersedia'?'tg':u.status==='terjual'?'tr':'ta'}">${u.status}</span></td><td>${upgs.length?`<span class="tag tv">⬆ ${rp(upgs.reduce((s,x)=>s+x.biaya,0))}</span>`:'<span class="tag tdim">—</span>'}</td><td class="admin-only">${u.status==='tersedia'?`<button class="btn btn-r btn-sm" onclick="delUnit(${u.id})">✕</button>`:'—'}</td></tr>`;}).join('');
+  if(!isAdmin())document.querySelectorAll('#mu-body td.admin-only').forEach(el=>el.style.display='none');
+}
+function showAddUnitForm(){document.getElementById('mu-add-form').style.display='block';document.getElementById('nu-sn').focus();}
+function saveUnit(){
+  const sn=document.getElementById('nu-sn').value.trim().toUpperCase();
+  const tgl=document.getElementById('nu-tgl').value;
+  const m=+document.getElementById('nu-modal').value||0;
+  const cat=document.getElementById('nu-cat').value.trim();
+  if(!sn)return toast('SN wajib!','e');
+  if(S.units.find(u=>u.sn===sn))return toast('SN "'+sn+'" sudah terdaftar!','e');
+  S.units.push({id:S.nU++,laptop_id:CUR_LID,sn,tgl_beli:tgl,harga_modal:m,status:'tersedia',catatan:cat});
+  saveDB();toast('Unit '+sn+' ditambahkan!');['nu-sn','nu-cat'].forEach(id=>document.getElementById(id).value='');renderUnits();renderInv();
+}
+function delUnit(id){if(!confirm('Hapus unit ini?'))return;S.units=S.units.filter(u=>u.id!==id);saveDB();renderUnits();renderInv();toast('Unit dihapus.');}
+
+// ═══════════════════════════════════════════════════════════════════
+// CATAT PENJUALAN
+// ═══════════════════════════════════════════════════════════════════
+function loadSellForm(){
+  const sel=document.getElementById('sell-laptop');
+  const avail=S.laptops.filter(l=>unitsByLaptop(l.id).some(u=>u.status==='tersedia'));
+  sel.innerHTML='<option value="">— Pilih laptop —</option>'+avail.map(l=>`<option value="${l.id}">${l.merek} ${l.model}${hasUpgrade(l.id)?' [⬆ Upgraded]':''} (${unitsByLaptop(l.id).filter(u=>u.status==='tersedia').length} unit)</option>`).join('');
+  document.getElementById('sell-unit').innerHTML='<option value="">— Pilih laptop dulu —</option>';
+  document.getElementById('sell-tgl').value=today();
+  document.getElementById('sell-prev').style.display='none';
+  document.getElementById('sell-sn-wrap').style.display='none';
+}
+function onSellLaptop(){
+  const lid=+document.getElementById('sell-laptop').value;
+  const usel=document.getElementById('sell-unit');
+  if(!lid){usel.innerHTML='<option value="">—</option>';return;}
+  const avail=S.units.filter(u=>u.laptop_id===lid&&u.status==='tersedia');
+  usel.innerHTML='<option value="">— Pilih SN —</option>'+avail.map(u=>`<option value="${u.id}" data-modal="${u.harga_modal}" data-sn="${u.sn}">${u.sn}${S.upgrades.some(g=>g.unit_id===u.id)?' [⬆]':''}</option>`).join('');
+  const l=S.laptops.find(x=>x.id===lid);
+  if(l)document.getElementById('sell-jual').value=l.harga_jual||'';
+  document.getElementById('sell-sn-wrap').style.display='none';
+  document.getElementById('sell-prev').style.display='none';
+}
+function onSellUnit(){
+  const sel=document.getElementById('sell-unit');const opt=sel.options[sel.selectedIndex];
+  if(!opt?.value){document.getElementById('sell-sn-wrap').style.display='none';return;}
+  document.getElementById('sell-sn-disp').textContent=opt.dataset.sn;
+  document.getElementById('sell-sn-wrap').style.display='block';
+  if(isAdmin()){document.getElementById('sell-modal-disp').textContent=rp(+opt.dataset.modal);document.getElementById('sell-modal-wrap').style.removeProperty('display');}
+  calcSell();
+}
+function calcSell(){
+  const sel=document.getElementById('sell-unit');const opt=sel.options[sel.selectedIndex];
+  if(!opt?.value){document.getElementById('sell-prev').style.display='none';return;}
+  const modal=+opt.dataset.modal,jual=+document.getElementById('sell-jual').value;
+  if(!modal||!jual||jual<=modal){document.getElementById('sell-prev').style.display='none';return;}
+  const a=alokasi(modal,jual);
+  if(isAdmin()){
+    document.getElementById('pv-m').textContent=rp(modal);
+    document.getElementById('pv-j').textContent=rp(jual);
+    document.getElementById('pv-p').textContent=rp(a.profit);
+    document.getElementById('pv-mk').textContent=rp(modal);
+    document.getElementById('pv-tm').textContent=rp(a.tambahan);
+    document.getElementById('pv-kas').textContent=rp(a.kas);
+    document.getElementById('pv-gaji').textContent=rp(a.gaji);
+    document.getElementById('pv-ops').textContent=rp(a.ops);
+    document.getElementById('pv-rs').textContent=rp(a.restock_total);
+    document.getElementById('sell-prev').style.display='block';
+  }
+}
+function prosesSell(){
+  const usel=document.getElementById('sell-unit');const opt=usel.options[usel.selectedIndex];
+  const uid=+usel.value,jual=+document.getElementById('sell-jual').value;
+  if(!uid)return toast('Pilih unit/SN!','e');
+  if(!jual)return toast('Harga jual wajib!','e');
+  const unit=S.units.find(u=>u.id===uid);
+  if(!unit||unit.status!=='tersedia')return toast('Unit tidak tersedia!','e');
+  const modal=unit.harga_modal;
+  if(jual<=modal)return toast('Harga jual harus > modal!','e');
+  const a=alokasi(modal,jual);
+  const tgl=document.getElementById('sell-tgl').value||today();
+  const garansi=+document.getElementById('sell-garansi').value||14;
+  const expD=new Date(tgl);expD.setDate(expD.getDate()+garansi);
+  const gExp=expD.toISOString().split('T')[0];
+  const lid=unit.laptop_id;const l=S.laptops.find(x=>x.id===lid);
+  const spek={cpu:l?.cpu,ram:l?.ram,storage:l?.storage,lcd:l?.lcd,vga:l?.vga,kondisi:l?.kondisi};
+  // Catat penjualan
+  S.sales.push({id:S.nS++,unit_id:uid,laptop_id:lid,merek:l?.merek||'',model:l?.model||'',sn:unit.sn,spek,tgl_beli_unit:unit.tgl_beli||'',tgl_jual:tgl,nama:document.getElementById('sell-nama').value.trim(),telp:document.getElementById('sell-telp').value.trim(),metode:document.getElementById('sell-metode').value,modal,jual,profit:a.profit,tambahan:a.tambahan,kas:a.kas,gaji:a.gaji,ops:a.ops,restock_total:a.restock_total,garansi_hari:garansi,garansi_exp:gExp,kasir:ME.name});
+  // Update unit status
+  unit.status='terjual';
+  // Update saldo
+  S.balances.dana_restock+=a.restock_total;S.balances.tabungan_kas+=a.kas;S.balances.gaji+=a.gaji;S.balances.operasional+=a.ops;
+  S.acc.modal_kembali+=modal;S.acc.tambahan_modal+=a.tambahan;S.acc.total_profit+=a.profit;
+  saveDB();
+  toast(`Terjual! Profit: ${rp(a.profit)}`);
+  const saleId=S.sales[S.sales.length-1].id;
+  if(confirm('Penjualan berhasil! Cetak struk?'))printInvoice(saleId);
+  loadSellForm();loadDash();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// INVOICE PRINT
+// ═══════════════════════════════════════════════════════════════════
+function printInvoice(id){
+  const s=S.sales.find(x=>x.id===id);if(!s)return;
+  document.getElementById('inv-no').textContent='INV-'+String(s.id).padStart(5,'0');
+  document.getElementById('inv-sub').textContent=s.tgl_jual;
+  document.getElementById('inv-kasir').textContent=s.kasir||'—';
+  document.getElementById('inv-laptop').textContent=s.merek+' '+s.model;
+  document.getElementById('inv-sn').textContent=s.sn;
+  document.getElementById('inv-spek').textContent=[s.spek?.cpu,s.spek?.ram,s.spek?.storage].filter(Boolean).join(', ')||'—';
+  document.getElementById('inv-kondisi').textContent=s.spek?.kondisi||'—';
+  document.getElementById('inv-met').textContent=s.metode;
+  document.getElementById('inv-pembeli').textContent=s.nama||'Umum';
+  document.getElementById('inv-total').textContent=rp(s.jual);
+  document.getElementById('inv-warranty').textContent=`Garansi ${s.garansi_hari} hari hingga ${s.garansi_exp}. Berlaku untuk kerusakan komponen internal (bukan fisik/air).`;
+  window.print();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PEMBELIAN STOK
+// ═══════════════════════════════════════════════════════════════════
+function loadBeli(){
+  document.getElementById('beli-saldo').textContent=rp(S.balances.dana_restock);
+  document.getElementById('beli-tgl').value=today();
+  const el=document.getElementById('beli-hist');
+  el.innerHTML=[...S.purchases].reverse().slice(0,20).map(p=>`<div class="hi"><div class="hi-dot" style="background:var(--c)"></div><div class="hi-body"><div class="hi-title">${p.merek} ${p.model} <span class="tag tc" style="font-size:9px">${p.sn||'—'}</span></div><div class="hi-meta">${p.tgl} · ${p.sumber||'—'} · <span class="mono" style="color:var(--c)">${rp(p.modal)}</span></div></div></div>`).join('')||'<div class="empty">—</div>';
+}
+function calcBeliPrev(){
+  const m=+document.getElementById('beli-modal').value;const p=document.getElementById('beli-prev');
+  if(!m||m<=0){p.style.display='none';return;}
+  document.getElementById('bp-keluar').textContent='-'+rp(m);
+  document.getElementById('bp-sisa').textContent=rp(Math.max(0,S.balances.dana_restock-m));
+  p.style.display='block';
+}
+function prosesBeli(){
+  const merek=document.getElementById('beli-merek').value;
+  const model=document.getElementById('beli-model').value.trim();
+  const sn=document.getElementById('beli-sn').value.trim().toUpperCase();
+  const modal=+document.getElementById('beli-modal').value;
+  if(!merek||!model||!sn)return toast('Merek, model, dan SN wajib!','e');
+  if(!modal||modal<=0)return toast('Harga modal wajib!','e');
+  if(S.units.find(u=>u.sn===sn))return toast('SN "'+sn+'" sudah terdaftar!','e');
+  if(S.balances.dana_restock<modal)return toast('Dana Restock tidak cukup! Saldo: '+rp(S.balances.dana_restock),'e');
+  const tgl=document.getElementById('beli-tgl').value||today();
+  const jual=+document.getElementById('beli-jual').value||0;
+  // Buat laptop master
+  const laptopBody={merek,model,cpu:document.getElementById('beli-cpu').value,ram:document.getElementById('beli-ram').value,storage:document.getElementById('beli-storage').value,lcd:document.getElementById('beli-lcd').value,vga:document.getElementById('beli-vga').value,kondisi:document.getElementById('beli-kondisi').value,harga_modal:modal,harga_jual:jual,sumber:document.getElementById('beli-sumber').value,catatan:document.getElementById('beli-cat').value};
+  const lid=S.nL++;
+  S.laptops.push({id:lid,...laptopBody});
+  // Buat unit
+  S.units.push({id:S.nU++,laptop_id:lid,sn,tgl_beli:tgl,harga_modal:modal,status:'tersedia',catatan:''});
+  // Catat pembelian
+  S.purchases.push({id:S.nP++,laptop_id:lid,merek,model,sn,modal,tgl,sumber:laptopBody.sumber});
+  // Kurangi Dana Restock
+  S.balances.dana_restock-=modal;
+  saveDB();
+  toast(`${merek} ${model} (${sn}) dicatat! Dana Restock -${rp(modal)}`);
+  ['beli-model','beli-sn','beli-modal','beli-jual','beli-sumber','beli-cat'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('beli-prev').style.display='none';
+  loadBeli();renderInv();loadDash();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// MANAJEMEN MODAL / UPGRADE
+// ═══════════════════════════════════════════════════════════════════
+let UPG_N=0;
+
+function loadModal(){
+  document.getElementById('upg-saldo').textContent=rp(S.balances.dana_restock);
+  const tot=S.upgrades.reduce((s,x)=>s+x.biaya,0);
+  document.getElementById('upg-total').textContent=rp(tot);
+  document.getElementById('upg-cnt').textContent=S.upgrades.length+' item';
+  document.getElementById('upg-units').textContent=new Set(S.upgrades.map(u=>u.unit_id)).size;
+  // Laptop dropdown
+  const ls=document.getElementById('upg-l');
+  ls.innerHTML='<option value="">— Pilih —</option>'+S.laptops.map(l=>`<option value="${l.id}">${l.merek} ${l.model}</option>`).join('');
+  document.getElementById('upg-u').innerHTML='<option value="">— Pilih SN —</option>';
+  document.getElementById('upg-tgl').value=today();
+  document.getElementById('upg-unit-info').style.display='none';
+  document.getElementById('upg-flow').style.display='none';
+  UPG_N=0;document.getElementById('upg-items').innerHTML='';addUpgRow();
+  // Log table
+  const tb=document.getElementById('upg-table');
+  tb.innerHTML=[...S.upgrades].reverse().slice(0,20).map(u=>{const l=S.laptops.find(x=>x.id===u.laptop_id);const unit=S.units.find(x=>x.id===u.unit_id);return`<tr><td class="mn" style="font-size:10px">${u.tgl}</td><td class="tx" style="font-size:12px">${l?.merek||''} ${l?.model||''}</td><td class="mono" style="font-size:10.5px;color:var(--c)">${unit?.sn||'—'}</td><td><span class="tag ta" style="font-size:9px">${u.jenis}</span></td><td class="mn" style="color:var(--r)">-${rp(u.biaya)}</td><td class="mn" style="color:var(--g)">${rp(u.modal_sesudah)}</td></tr>`;}).join('')||'<tr><td colspan="6" class="empty">—</td></tr>';
+}
+function onUpgLaptop(){
+  const lid=+document.getElementById('upg-l').value;
+  const us=document.getElementById('upg-u');
+  if(!lid){us.innerHTML='<option value="">—</option>';return;}
+  const avail=S.units.filter(u=>u.laptop_id===lid&&u.status==='tersedia');
+  us.innerHTML='<option value="">— Pilih SN —</option>'+avail.map(u=>`<option value="${u.id}" data-modal="${u.harga_modal}" data-sn="${u.sn}">${u.sn} (Modal: ${rp(u.harga_modal)})</option>`).join('');
+  document.getElementById('upg-unit-info').style.display='none';
+}
+function onUpgUnit(){
+  const sel=document.getElementById('upg-u');const opt=sel.options[sel.selectedIndex];
+  if(!opt?.value){document.getElementById('upg-unit-info').style.display='none';return;}
+  document.getElementById('upg-ui-sn').textContent=opt.dataset.sn;
+  document.getElementById('upg-ui-modal').textContent=rp(+opt.dataset.modal);
+  const uid=+opt.value;const upgs=S.upgrades.filter(u=>u.unit_id===uid);
+  document.getElementById('upg-ui-hist').textContent=upgs.length?upgs.length+'x upgrade ('+rp(upgs.reduce((s,x)=>s+x.biaya,0))+')':'Belum pernah diupgrade';
+  document.getElementById('upg-unit-info').style.display='block';
+  calcUpgFlow();
+}
+function addUpgRow(){
+  const id=++UPG_N;const d=document.createElement('div');d.id='ur-'+id;d.className='upg-row';
+  d.innerHTML=`<div class="fgrp"><div class="flbl">Jenis</div><select id="ur-j-${id}" onchange="checkCust(${id})">${buildUpgOpts()}</select></div><div class="fgrp" id="ur-cg-${id}" style="display:none"><div class="flbl">Detail</div><input type="text" id="ur-c-${id}" placeholder="Tulis..."></div><div class="fgrp"><div class="flbl">Biaya (Rp)</div><div class="pfx"><span>Rp</span><input type="number" id="ur-b-${id}" placeholder="250000" oninput="calcUpgFlow()"></div></div><button onclick="document.getElementById('ur-${id}').remove();calcUpgFlow();" style="background:var(--rb);border:1px solid var(--rbd);color:var(--r);border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;align-self:flex-end">✕</button>`;
+  document.getElementById('upg-items').appendChild(d);
+}
+function checkCust(id){document.getElementById('ur-cg-'+id).style.display=document.getElementById('ur-j-'+id).value==='Lainnya (Tulis Manual)'?'flex':'none';}
+function calcUpgFlow(){
+  const sel=document.getElementById('upg-u');const opt=sel.options[sel.selectedIndex];
+  if(!opt?.value){document.getElementById('upg-flow').style.display='none';return;}
+  const modal=+opt.dataset.modal||0;
+  const total=[...document.querySelectorAll('[id^="ur-b-"]')].reduce((s,el)=>s+(+el.value||0),0);
+  if(total<=0){document.getElementById('upg-flow').style.display='none';return;}
+  document.getElementById('upg-fl-l').textContent=rp(modal);
+  document.getElementById('upg-fl-b').textContent=rp(total);
+  document.getElementById('upg-fl-n').textContent=rp(modal+total);
+  document.getElementById('upg-flow').style.display='block';
+}
+function prosesUpgrade(){
+  const uid=+document.getElementById('upg-u').value;
+  if(!uid)return toast('Pilih unit/SN!','e');
+  const unit=S.units.find(u=>u.id===uid);if(!unit)return;
+  const tgl=document.getElementById('upg-tgl').value||today();
+  const rows=document.querySelectorAll('[id^="ur-"]');
+  const items=[];
+  for(const row of rows){
+    const id=row.id.replace('ur-','');
+    if(!document.getElementById('ur-j-'+id))continue;
+    const j=document.getElementById('ur-j-'+id)?.value;
+    const c=document.getElementById('ur-c-'+id)?.value.trim();
+    const b=+document.getElementById('ur-b-'+id)?.value||0;
+    if(!j||b<=0)return toast('Lengkapi semua item!','e');
+    items.push({jenis:j==='Lainnya (Tulis Manual)'?c||'Lainnya':j,biaya:b});
+  }
+  if(!items.length)return toast('Tambah minimal 1 item!','e');
+  const total=items.reduce((s,x)=>s+x.biaya,0);
+  if(S.balances.dana_restock<total)return toast('Dana Restock tidak cukup! Saldo: '+rp(S.balances.dana_restock),'e');
+  let mBaru=unit.harga_modal;
+  items.forEach(item=>{const mLama=mBaru;mBaru+=item.biaya;S.upgrades.push({id:S.nUpg++,unit_id:uid,laptop_id:unit.laptop_id,jenis:item.jenis,biaya:item.biaya,modal_sebelum:mLama,modal_sesudah:mBaru,tgl});});
+  unit.harga_modal=mBaru;
+  S.balances.dana_restock-=total;
+  saveDB();toast(`${items.length} item upgrade dicatat! Modal baru: ${rp(mBaru)}`);
+  loadModal();renderInv();loadDash();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PENCAIRAN DANA
+// ═══════════════════════════════════════════════════════════════════
+function loadPencairan(){
+  showWBal();
+  document.getElementById('ws-r').textContent=rp(S.balances.dana_restock);
+  document.getElementById('ws-k').textContent=rp(S.balances.tabungan_kas);
+  document.getElementById('ws-g').textContent=rp(S.balances.gaji);
+  document.getElementById('ws-o').textContent=rp(S.balances.operasional);
+  document.getElementById('ws-tot').textContent=rp(Object.values(S.balances).reduce((s,v)=>s+v,0));
+  document.getElementById('w-tgl').value=today();
+  const cm={dana_restock:'var(--c)',tabungan_kas:'var(--b)',gaji:'var(--a)',operasional:'var(--r)'};
+  document.getElementById('w-hist').innerHTML=[...S.withdrawals].reverse().slice(0,8).map(w=>`<div style="padding:9px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center"><div><div style="display:flex;gap:5px"><span class="tag tdim" style="color:${cm[w.pos]};font-size:9px">${w.pos.replace(/_/g,' ')}</span><span class="tag tdim" style="font-size:9px">${w.kat||'—'}</span></div><div style="font-size:10.5px;color:var(--mu);margin-top:3px">${w.note||'—'} · ${w.tgl}</div></div><span class="mono" style="color:var(--r);font-size:12px">-${rp(w.jumlah)}</span></div>`).join('')||'<div class="empty">—</div>';
+}
+function showWBal(){document.getElementById('w-saldo').textContent=rp(S.balances[document.getElementById('w-pos').value]||0);}
+function prosesWithdraw(){
+  const pos=document.getElementById('w-pos').value;
+  const j=+document.getElementById('w-amount').value;
+  if(!j||j<=0)return toast('Jumlah wajib > 0!','e');
+  if(S.balances[pos]<j)return toast('Saldo tidak cukup! Saldo: '+rp(S.balances[pos]),'e');
+  const kat=document.getElementById('w-kat').value;
+  const note=document.getElementById('w-note').value.trim();
+  const tgl=document.getElementById('w-tgl').value||today();
+  S.balances[pos]-=j;
+  S.withdrawals.push({id:S.nW++,pos,jumlah:j,kat,note,tgl,user:ME.name});
+  saveDB();toast(rp(j)+' dicairkan dari '+pos.replace(/_/g,' ')+'!');
+  ['w-amount','w-note'].forEach(id=>document.getElementById(id).value='');
+  loadPencairan();loadDash();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RIWAYAT JUAL
+// ═══════════════════════════════════════════════════════════════════
+function renderRiwayat(){
+  const bln=document.getElementById('rw-bln').value;
+  const thn=document.getElementById('rw-thn').value;
+  const q=(document.getElementById('rw-q').value||'').toLowerCase();
+  let d=[...S.sales].reverse().filter(s=>{
+    if(bln&&(!s.tgl_jual||s.tgl_jual.slice(5,7)!==bln))return false;
+    if(thn&&(!s.tgl_jual||!s.tgl_jual.startsWith(thn)))return false;
+    if(q&&!`${s.merek} ${s.model} ${s.sn} ${s.nama||''}`.toLowerCase().includes(q))return false;
+    return true;
+  });
+  if(bln||thn||q){
+    const om=d.reduce((s,x)=>s+x.jual,0),pr=d.reduce((s,x)=>s+x.profit,0);
+    document.getElementById('rw-omzet').textContent=rp(om);
+    document.getElementById('rw-profit').textContent=rp(pr);
+    document.getElementById('rw-unit').textContent=d.length+' unit';
+    document.getElementById('rw-avg').textContent=d.length?rp(pr/d.length):'Rp 0';
+    document.getElementById('rw-rekap').style.display='block';
+  }else document.getElementById('rw-rekap').style.display='none';
+  const tb=document.getElementById('rw-body');
+  if(!d.length){tb.innerHTML='<tr><td colspan="9" class="empty">Tidak ada data</td></tr>';return;}
+  tb.innerHTML=d.map(s=>`<tr>
+    <td class="mn" style="font-size:10px">${s.tgl_jual}</td>
+    <td class="tx" style="font-size:12px">${s.merek} ${s.model}</td>
+    <td class="mono" style="font-size:10.5px;color:var(--c)">${s.sn}</td>
+    <td style="font-size:11px">${s.nama||'—'}</td>
+    <td><span class="tag tdim" style="font-size:9px">${s.metode}</span></td>
+    <td class="mn">${rp(s.jual)}</td>
+    <td class="mn admin-only" style="color:var(--g)">+${rp(s.profit)}</td>
+    <td><span class="tag ${new Date(s.garansi_exp)>=new Date()?'tg':'tdim'}" style="font-size:9px">${s.garansi_hari}hr s/d ${s.garansi_exp}</span></td>
+    <td><button class="btn btn-b btn-sm" onclick="printInvoice(${s.id})">🖨</button></td>
+  </tr>`).join('');
+  if(!isAdmin())document.querySelectorAll('#rw-body td.admin-only').forEach(el=>el.style.display='none');
+}
+
+function exportCSV(){
+  if(!S.sales.length)return toast('Tidak ada data!','i');
+  const h='Tgl Jual,Laptop,SN,Pembeli,Metode,Harga Jual,Profit,Restock,Kas,Gaji,Ops,Garansi Exp';
+  const rows=S.sales.map(s=>[s.tgl_jual,`${s.merek} ${s.model}`,s.sn,s.nama||'',s.metode,s.jual,s.profit,s.restock_total,s.kas,s.gaji,s.ops,s.garansi_exp].join(','));
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent([h,...rows].join('\n'));a.download='laporan-'+today()+'.csv';a.click();toast('CSV diexport!');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// LAPORAN BULANAN
+// ═══════════════════════════════════════════════════════════════════
+function initTahunDrop(){const yr=new Date().getFullYear();['lap-thn','rw-thn'].forEach(id=>{const s=document.getElementById(id);if(!s)return;for(let y=yr;y>=yr-3;y--)s.innerHTML+=`<option value="${y}">${y}</option>`;});}
+
+function loadLaporan(){
+  const yr=document.getElementById('lap-thn').value;
+  const MM=['01','02','03','04','05','06','07','08','09','10','11','12'];
+  const bm={};MM.forEach(m=>bm[m]={u:0,om:0,pr:0,rs:0,ks:0,gj:0,op:0});
+  S.sales.filter(s=>s.tgl_jual?.startsWith(yr)).forEach(s=>{const m=s.tgl_jual.slice(5,7);if(!bm[m])return;bm[m].u++;bm[m].om+=s.jual;bm[m].pr+=s.profit;bm[m].rs+=s.restock_total;bm[m].ks+=s.kas;bm[m].gj+=s.gaji;bm[m].op+=s.ops;});
+  const tO=Object.values(bm).reduce((s,x)=>s+x.om,0),tP=Object.values(bm).reduce((s,x)=>s+x.pr,0),tU=Object.values(bm).reduce((s,x)=>s+x.u,0);
+  document.getElementById('lap-omzet').textContent=rp(tO);
+  document.getElementById('lap-profit').textContent=rp(tP);
+  document.getElementById('lap-unit').textContent=tU+' unit';
+  document.getElementById('lap-body').innerHTML=MM.map((m,i)=>{const r=bm[m],mg=r.om?((r.pr/r.om)*100).toFixed(1):'0';return`<tr style="${r.u===0?'opacity:.3':''}"><td class="tx">${MN[i]} ${yr}</td><td class="mn">${r.u}</td><td class="mn">${rp(r.om)}</td><td class="mn" style="color:var(--g)">${rp(r.pr)}</td><td class="mn" style="font-size:10px;color:var(--c)">${rp(r.rs)}</td><td class="mn" style="font-size:10px;color:var(--b)">${rp(r.ks)}</td><td class="mn" style="font-size:10px;color:var(--a)">${rp(r.gj)}</td><td class="mn" style="font-size:10px;color:var(--r)">${rp(r.op)}</td><td><span class="tag ${r.u>0?'tg':'tdim'}">${mg}%</span></td></tr>`;}).join('');
+  const ov=MM.map(m=>bm[m].om),pv=MM.map(m=>bm[m].pr),mo=Math.max(...ov,1),mp=Math.max(...pv,1);
+  document.getElementById('lap-co').innerHTML=MM.map((m,i)=>`<div class="mc-col"><div class="mc-wrap"><div class="mc-bar" style="height:${Math.max(ov[i]?4:0,(ov[i]/mo*70)).toFixed(0)}px;background:var(--v)"></div></div><div class="mc-lbl">${MN[i]}</div></div>`).join('');
+  document.getElementById('lap-cp').innerHTML=MM.map((m,i)=>`<div class="mc-col"><div class="mc-wrap"><div class="mc-bar" style="height:${Math.max(pv[i]?4:0,(pv[i]/mp*70)).toFixed(0)}px;background:var(--g)"></div></div><div class="mc-lbl">${MN[i]}</div></div>`).join('');
+  const hist=S.sales.filter(s=>s.tgl_jual?.startsWith(yr));
+  document.getElementById('lap-hist').innerHTML=hist.length?[...hist].reverse().map(s=>{const bi=parseInt(s.tgl_jual?.slice(5,7))-1;return`<tr><td class="mn" style="font-size:10px">${MNFULL[bi]||'—'}</td><td class="tx" style="font-size:12px">${s.merek} ${s.model}</td><td class="mono" style="font-size:10.5px;color:var(--c)">${s.sn}</td><td style="font-size:10.5px;max-width:130px;color:var(--mu)">${[s.spek?.cpu,s.spek?.ram,s.spek?.storage].filter(Boolean).join(', ')||'—'}</td><td style="font-size:11px">${s.nama||'—'}</td><td class="mn">${rp(s.jual)}</td><td class="mn admin-only" style="color:var(--g)">+${rp(s.profit)}</td><td>${S.upgrades.some(u=>u.unit_id===s.unit_id)?'<span class="tag tv">⬆ Ya</span>':'<span class="tag tdim">Normal</span>'}</td></tr>`;}).join(''):'<tr><td colspan="8" class="empty">—</td></tr>';
+  if(!isAdmin())document.querySelectorAll('#lap-hist td.admin-only').forEach(el=>el.style.display='none');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// STARTUP — cek session, tampilkan login atau langsung masuk
+// ═══════════════════════════════════════════════════════════════════
+(function init(){
+  try{
+    const sess=JSON.parse(localStorage.getItem('lm_session')||'null');
+    if(sess&&sess.user&&sess.exp>Date.now()){ME=sess.user;startApp();return;}
+  }catch(e){}
+  document.getElementById('login-screen').style.display='flex';
+})();
+</script>
+</body>
+</html>
